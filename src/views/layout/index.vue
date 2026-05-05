@@ -1,41 +1,55 @@
-<script setup>
-import mapboxgl from 'mapbox-gl'
+﻿<script setup>
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { onMounted } from 'vue'
 import { mapInstanceStore } from '@/stores/map.js'
-mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
+import { Scene, Fullscreen, Zoom, GeoLocate, MapTheme } from '@antv/l7'
+import { Mapbox } from '@antv/l7-maps'
+import mapboxgl from 'mapbox-gl'
+import { l7ControlIcons } from '@/utils/l7ControlIcons.js'
 
+let map = null
+let scene = null
+mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
 const mapStore = mapInstanceStore()
 
 function initMap() {
-  const map = new mapboxgl.Map({
-    container: 'map',
-    style: 'mapbox://styles/mapbox/streets-v12',
+  map = new mapboxgl.Map({
+    container: 'map', // container id
+    style: 'mapbox://styles/mapbox/streets-v12', // stylesheet location
+    //武汉中心
     center: [114.298, 30.52],
-    zoom: 2,
-    attributionControl: false
+    zoom: 2, // starting zoom
+    projection: 'globe',
   })
-  const nav = new mapboxgl.NavigationControl({
-    showCompass: false
+  scene = new Scene({
+    id: 'map',
+    map: new Mapbox({
+      mapInstance: map,
+    }),
   })
-  map.addControl(nav, 'top-right')
-  map.addControl(new mapboxgl.GeolocateControl({
-    positionOptions: {
-      enableHighAccuracy: true
-    },
-    trackUserLocation: true,
-    showUserHeading: true
-  }), 'top-right')
-  map.addControl(new mapboxgl.FullscreenControl({ container: document.querySelector('body') }), 'top-right')
-  const scale = new mapboxgl.ScaleControl({
-    maxWidth: 80,
-    unit: 'imperial'
-  })
-  map.addControl(scale, 'bottom-left')
-
-  scale.setUnit('metric')
   map.on('load', () => {
     mapStore.setMapInstance(map)
+  })
+  scene.on('loaded', () => {
+    mapStore.setSceneInstance(scene)
+    const fullscreen = new Fullscreen({
+      btnIcon: l7ControlIcons.fullscreen(),
+      exitBtnIcon: l7ControlIcons.exitFullscreen(),
+    })
+    scene.addControl(fullscreen)
+    const zoom = new Zoom({
+      zoomInText: l7ControlIcons.plus(),
+      zoomOutText: l7ControlIcons.minus(),
+    })
+    scene.addControl(zoom)
+    const geoLocate = new GeoLocate({
+      btnIcon: l7ControlIcons.locate(),
+    })
+    scene.addControl(geoLocate)
+    const mapTheme = new MapTheme({
+      btnIcon: l7ControlIcons.theme(),
+    })
+    scene.addControl(mapTheme)
   })
 }
 
@@ -132,6 +146,28 @@ onMounted(() => {
 
 :deep(.mapboxgl-ctrl-scale) {
   margin: 0;
+}
+
+:deep(.l7-control-container) {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+:deep(.l7-control-container .l7-top) {
+  top: 108px;
+}
+
+:deep(.l7-control-container .l7-bottom) {
+  bottom: 118px;
+}
+
+:deep(.l7-button-control .l7-iconfont) {
+  width: 16px;
+  height: 16px;
+  color: #4a5568;
+  stroke: currentColor;
 }
 
 #header {
@@ -254,6 +290,14 @@ onMounted(() => {
   :deep(.mapboxgl-ctrl-bottom-left) {
     bottom: 104px;
     left: 12px;
+  }
+
+  :deep(.l7-control-container .l7-top) {
+    top: 84px;
+  }
+
+  :deep(.l7-control-container .l7-bottom) {
+    bottom: 104px;
   }
 
   #header {
