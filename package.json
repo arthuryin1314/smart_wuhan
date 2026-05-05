@@ -12,8 +12,10 @@
     "lint:eslint": "eslint . --fix --cache"
   },
   "dependencies": {
+    "@antv/g2plot": "^2.4.35",
+    "@antv/l7": "^2.25.4",
     "element-plus": "^2.13.7",
-    "mapbox-gl": "^3.22.0",
+    "mapbox-gl": "^2.15.0",
     "pinia": "^3.0.4",
     "vue": "^3.5.32",
     "vue-router": "^5.0.4"
@@ -25,6 +27,7 @@
     "eslint-plugin-oxlint": "~1.60.0",
     "eslint-plugin-vue": "~10.8.0",
     "globals": "^17.5.0",
+    "less": "^4.6.4",
     "npm-run-all2": "^8.0.4",
     "oxlint": "~1.60.0",
     "unplugin-auto-import": "^21.0.0",

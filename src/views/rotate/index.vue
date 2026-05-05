@@ -38,6 +38,10 @@ watch(
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(animationId)
+  // const map = mapInstance.value
+  // if (map) {
+  //   map.setFog(null)
+  // }
 })
 </script>
 
